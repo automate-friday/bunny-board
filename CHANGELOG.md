@@ -2,6 +2,12 @@
 
 Dates identify reviewed source snapshots in UTC.
 
+## [2026.11.15] - 2026-11-15
+
+### Fixed
+
+- The public repository now includes a Compose configuration for the default Coolify import.
+
 ## [2026.11.13] - 2026-11-13
 
 ### Added

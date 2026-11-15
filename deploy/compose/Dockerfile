@@ -18,12 +18,15 @@ COPY . .
 # Restrictive checkout umasks must not make shipped source unreadable to USER node.
 # a+rX preserves executable files without making ordinary source executable.
 RUN chmod -R a+rX /src
-# The tldraw licence key comes in as a build secret (compose: tldraw_license), so it is not
-# stored in the image history; vite inlines VITE_TLDRAW_LICENSE_KEY into the canvas. No key:
-# tldraw enforces its licence at runtime. The value is never printed.
+# Vite embeds the client-side tldraw licence key in the canvas. A build secret takes
+# precedence over the optional build argument; tldraw enforces licensing at runtime.
+ARG VITE_TLDRAW_LICENSE_KEY
 RUN --mount=type=secret,id=tldraw_license,required=false \
     if [ -s /run/secrets/tldraw_license ]; then \
       export VITE_TLDRAW_LICENSE_KEY="$(tr -d '\r\n' < /run/secrets/tldraw_license)"; \
+      echo "canvas: building with a tldraw licence key"; \
+    elif [ -n "$VITE_TLDRAW_LICENSE_KEY" ]; then \
+      export VITE_TLDRAW_LICENSE_KEY; \
       echo "canvas: building with a tldraw licence key"; \
     else echo "canvas: building without a tldraw licence key"; fi; \
     npm run build

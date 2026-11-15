@@ -1,0 +1,44 @@
+services:
+  board:
+    build:
+      context: .
+      dockerfile: deploy/compose/Dockerfile
+      args:
+        VITE_TLDRAW_LICENSE_KEY: ${VITE_TLDRAW_LICENSE_KEY:-}
+      target: board
+    environment:
+      SERVICE_URL_BOARD_8793: /
+      BOARD_PUBLIC_URL: ${SERVICE_URL_BOARD_8793}
+      BOARD_AGENT_URL: http://board:8793
+      RUNTIME_WS: ws://runtime:6767/ws
+      BUNNYBOARD_AUTH_USERNAME: ${SERVICE_USER_BUNNY}
+      BUNNYBOARD_AUTH_PASSWORD: ${SERVICE_PASSWORD_BUNNY}
+    volumes:
+      - board-state:/data/board
+      - workspaces:/workspaces
+    depends_on: [runtime]
+    expose: ["8793"]
+    restart: unless-stopped
+
+  runtime:
+    build:
+      context: .
+      dockerfile: deploy/compose/Dockerfile
+      args:
+        VITE_TLDRAW_LICENSE_KEY: ${VITE_TLDRAW_LICENSE_KEY:-}
+      target: runtime
+    environment:
+      PASEO_ALLOWED_HOSTS: runtime,localhost,127.0.0.1
+    volumes:
+      - paseo-home:/home/node/.paseo
+      - agent-auth:/home/node/.agent-auth
+      - board-state:/data/board
+      - workspaces:/workspaces
+    expose: ["6767"]
+    restart: unless-stopped
+
+volumes:
+  board-state:
+  workspaces:
+  paseo-home:
+  agent-auth:

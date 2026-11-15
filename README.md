@@ -70,6 +70,27 @@ Run the [five checks](docs/release/CHECK.md). The person preparing your release 
 give you a completed receipt for this exact commit, including the tested operating
 system and provider. Missing evidence remains unverified.
 
+## Deploy with Coolify
+
+On a fresh Coolify instance, create a public Git repository resource, paste
+`https://github.com/automate-friday/bunny-board`, select Next, then Deploy. The
+root Compose file defines the board and its runtime. Coolify generates the board
+URL and basic-auth credentials; retrieve the username and password from the
+resource's environment variables before opening the board. Keep them private.
+
+Agent tasks also require a provider login. Open a terminal for the runtime
+container in Coolify and run `runtime-entrypoint login claude` or
+`runtime-entrypoint login codex`, then complete the provider's login flow. The
+runtime stores login data in a persistent volume.
+
+Configure HTTPS for remote access. Production use requires an applicable tldraw
+licence and the canvas will not work in production without a valid key. Set your
+`VITE_TLDRAW_LICENSE_KEY` in the Coolify resource environment and redeploy to
+include it in the canvas build. The default build has no key. Review
+[third-party requirements](docs/release/THIRD-PARTY.md) and
+[authentication guidance](docs/AUTH.md) before exposing the service. This Coolify
+route has not yet been verified end to end.
+
 ## Keep your work
 
 Docker volumes hold board data, provider login, conversations and workspace files.
